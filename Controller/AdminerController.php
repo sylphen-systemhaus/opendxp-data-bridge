@@ -80,62 +80,99 @@ namespace Sylphen\DataBridgeBundle\Controller {
             $this->prepare();
 
             $response = new Response();
-            $content = '';
 
             // proxy for resources
-            $path = $request->get('path');
+            $path = (string) $request->get('path');
 
-            if (preg_match('@\.(css|js|ico|png|jpg|gif)$@', $path)) {
-                $isExternal = $request->attributes->get('type') === 'external'
-                    || $request->query->get('type') === 'external';
+            if (!preg_match('@\.(css|js|ico|png|jpg|gif)$@', $path)) {
+                $response->setStatusCode(Response::HTTP_NOT_FOUND);
 
-                $candidatePaths = [];
-                if ($isExternal) {
-                    // Adminer ships externals/jush as a git submodule (often empty via Composer).
-                    // Prefer sibling package vrana/jush, then fall back to Adminer's externals tree.
-                    if (str_starts_with($path, 'jush/')) {
-                        $jushRelative = substr($path, strlen('jush/'));
-                        $candidatePaths[] = dirname($this->adminerHome).'/jush/'.$jushRelative;
-                    }
-                    $candidatePaths[] = $this->adminerHome.'externals/'.$path;
-                    $candidatePaths[] = $this->adminerHome.'../'.$path;
-                } else {
-                    if (str_starts_with($path, 'static/')) {
-                        $path = 'adminer/'.$path;
-                    }
-                    $candidatePaths[] = $this->adminerHome.$path;
-                    $candidatePaths[] = $this->adminerHome.'adminer/static/'.$path;
+                return $this->mergeAdminerHeaders($response);
+            }
+
+            $isExternal = $request->attributes->get('type') === 'external'
+                || $request->query->get('type') === 'external';
+
+            $candidatePaths = [];
+            if ($isExternal) {
+                // Adminer ships externals/jush as a git submodule (often empty via Composer).
+                // Prefer sibling package vrana/jush, then fall back to Adminer's externals tree.
+                if (str_starts_with($path, 'jush/')) {
+                    $jushRelative = substr($path, strlen('jush/'));
+                    $candidatePaths[] = dirname($this->adminerHome).'/jush/'.$jushRelative;
                 }
-
-                // it seems that css files need the right content-type (Chrome)
-                if (preg_match('@\.css$@', $path)) {
-                    $response->headers->set('Content-Type', 'text/css');
-                } elseif (preg_match('@\.js$@', $path)) {
-                    $response->headers->set('Content-Type', 'text/javascript');
+                $candidatePaths[] = $this->adminerHome.'externals/'.$path;
+                $candidatePaths[] = $this->adminerHome.'../'.$path;
+                $allowedRoots = [
+                    dirname($this->adminerHome).'/jush',
+                    $this->adminerHome.'externals',
+                ];
+            } else {
+                if (str_starts_with($path, 'static/')) {
+                    $path = 'adminer/'.$path;
                 }
+                $candidatePaths[] = $this->adminerHome.$path;
+                $candidatePaths[] = $this->adminerHome.'adminer/static/'.$path;
+                $allowedRoots = [$this->adminerHome];
+            }
 
-                $filePath = null;
-                foreach ($candidatePaths as $candidatePath) {
-                    if (is_file($candidatePath)) {
-                        $filePath = $candidatePath;
-                        break;
-                    }
-                }
+            $filePath = self::resolveReadableFile($candidatePaths, $allowedRoots);
+            if ($filePath === null) {
+                $response->setStatusCode(Response::HTTP_NOT_FOUND);
 
-                if ($filePath !== null) {
-                    $content = file_get_contents($filePath);
+                return $this->mergeAdminerHeaders($response);
+            }
 
-                    if (preg_match('@default\.css$@', $path)) {
-                        // append custom styles, because in Adminer everything is hardcoded
-                        $content .= file_get_contents($this->adminerHome.'designs/konya/adminer.css');
-                        $content .= file_get_contents(__DIR__.'/../Resources/public/css/adminer-modifications.css');
-                    }
-                }
+            // it seems that css files need the right content-type (Chrome)
+            if (preg_match('@\.css$@', $path)) {
+                $response->headers->set('Content-Type', 'text/css');
+            } elseif (preg_match('@\.js$@', $path)) {
+                $response->headers->set('Content-Type', 'text/javascript');
+            }
+
+            $content = file_get_contents($filePath);
+
+            if (preg_match('@default\.css$@', $path)) {
+                // append custom styles, because in Adminer everything is hardcoded
+                $content .= file_get_contents($this->adminerHome.'designs/konya/adminer.css');
+                $content .= file_get_contents(__DIR__.'/../Resources/public/css/adminer-modifications.css');
             }
 
             $response->setContent($content);
 
             return $this->mergeAdminerHeaders($response);
+        }
+
+        /**
+         * First existing candidate whose real path stays inside one of the roots.
+         *
+         * @param string[] $candidatePaths
+         * @param string[] $allowedRoots
+         */
+        private static function resolveReadableFile(array $candidatePaths, array $allowedRoots): ?string
+        {
+            $roots = [];
+            foreach ($allowedRoots as $root) {
+                $realRoot = realpath($root);
+                if ($realRoot === false || !is_dir($realRoot)) {
+                    continue;
+                }
+                $roots[] = rtrim($realRoot, DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR;
+            }
+
+            foreach ($candidatePaths as $candidatePath) {
+                $realPath = realpath($candidatePath);
+                if ($realPath === false || !is_file($realPath)) {
+                    continue;
+                }
+                foreach ($roots as $root) {
+                    if (str_starts_with($realPath, $root)) {
+                        return $realPath;
+                    }
+                }
+            }
+
+            return null;
         }
 
         /**
