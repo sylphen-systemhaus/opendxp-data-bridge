@@ -26,7 +26,12 @@ class ContextListener
         if (strpos($request->getPathInfo(), '/api/rest') === 0) {
             $request->attributes->set(OpenDxpContextResolver::ATTRIBUTE_OPENDXP_CONTEXT, 'webservice');
             $request->attributes->set(RequestHelper::ATTRIBUTE_FRONTEND_REQUEST, false);
-        } elseif (strpos($request->getPathInfo(), '/admin/SylphenDataBridgeBundle/adminer') === 0 || strpos($request->getPathInfo(), '/adminer') === 0) {
+        } elseif (
+            strpos($request->getPathInfo(), '/admin/SylphenDataBridgeBundle/adminer') === 0
+            || strpos($request->getPathInfo(), '/admin/SylphenDataBridgeBundle/externals') === 0
+            || strpos($request->getPathInfo(), '/admin/externals') === 0
+            || strpos($request->getPathInfo(), '/adminer') === 0
+        ) {
             $request->attributes->set(OpenDxpContextResolver::ATTRIBUTE_OPENDXP_CONTEXT, 'adminer');
         } elseif (strpos($request->getPathInfo(), '/SylphenDataBridge') === 0) {
             $request->attributes->set(OpenDxpContextResolver::ATTRIBUTE_OPENDXP_CONTEXT, 'data_bridge');

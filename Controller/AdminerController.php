@@ -50,9 +50,11 @@ namespace Sylphen\DataBridgeBundle\Controller {
 
             chdir($this->adminerHome.'adminer');
             ob_start(static function ($html) {
+                // Absolute asset URLs: relative "../externals/..." from /admin/.../adminer resolves to
+                // /admin/externals/... and would 404 (and trigger fail2ban "unavailable" jails).
                 $html = str_replace('../adminer/static/', '/admin/SylphenDataBridgeBundle/adminer/static/', $html);
                 $html = str_replace('static/editing.js', '/admin/SylphenDataBridgeBundle/adminer/static/editing.js', $html);
-                $html = str_replace('<link rel="stylesheet" type="text/css" href="../externals/jush/jush.css">', '', $html);
+                $html = str_replace('../externals/', '/admin/SylphenDataBridgeBundle/externals/', $html);
                 return $html;
             });
             include($this->adminerHome.'adminer/index.php');
@@ -65,8 +67,9 @@ namespace Sylphen\DataBridgeBundle\Controller {
         }
 
         /**
-         * @Route("/admin/SylphenDataBridgeBundle/adminer/static/{path}", requirements={"path"=".*"})
-         * @Route("/admin/SylphenDataBridgeBundle/externals/{path}", requirements={"path"=".*"}, defaults={"type": "external"})
+         * @Route("/admin/SylphenDataBridgeBundle/adminer/static/{path}", requirements={"path"=".+"})
+         * @Route("/admin/SylphenDataBridgeBundle/externals/{path}", requirements={"path"=".+"}, defaults={"type": "external"})
+         * @Route("/admin/externals/{path}", requirements={"path"=".+"}, defaults={"type": "external"})
          *
          * @param Request $request
          *
@@ -83,29 +86,46 @@ namespace Sylphen\DataBridgeBundle\Controller {
             $path = $request->get('path');
 
             if (preg_match('@\.(css|js|ico|png|jpg|gif)$@', $path)) {
-                if ($request->get('type') === 'external') {
-                    $path = '../'.$path;
+                $isExternal = $request->attributes->get('type') === 'external'
+                    || $request->query->get('type') === 'external';
+
+                $candidatePaths = [];
+                if ($isExternal) {
+                    // Adminer ships externals/jush as a git submodule (often empty via Composer).
+                    // Prefer sibling package vrana/jush, then fall back to Adminer's externals tree.
+                    if (str_starts_with($path, 'jush/')) {
+                        $jushRelative = substr($path, strlen('jush/'));
+                        $candidatePaths[] = dirname($this->adminerHome).'/jush/'.$jushRelative;
+                    }
+                    $candidatePaths[] = $this->adminerHome.'externals/'.$path;
+                    $candidatePaths[] = $this->adminerHome.'../'.$path;
+                } else {
+                    if (str_starts_with($path, 'static/')) {
+                        $path = 'adminer/'.$path;
+                    }
+                    $candidatePaths[] = $this->adminerHome.$path;
+                    $candidatePaths[] = $this->adminerHome.'adminer/static/'.$path;
                 }
 
-                if (strpos($path, 'static/') === 0) {
-                    $path = 'adminer/'.$path;
-                }
-
-                $filePath = $this->adminerHome.'/'.$path;
-                if (!file_exists($filePath)) {
-                    $filePath = $this->adminerHome.'adminer/static/'.$path;
-                }
                 // it seems that css files need the right content-type (Chrome)
-                if (preg_match('@.css$@', $path)) {
+                if (preg_match('@\.css$@', $path)) {
                     $response->headers->set('Content-Type', 'text/css');
-                } elseif (preg_match('@.js$@', $path)) {
+                } elseif (preg_match('@\.js$@', $path)) {
                     $response->headers->set('Content-Type', 'text/javascript');
                 }
 
-                if (file_exists($filePath)) {
+                $filePath = null;
+                foreach ($candidatePaths as $candidatePath) {
+                    if (is_file($candidatePath)) {
+                        $filePath = $candidatePath;
+                        break;
+                    }
+                }
+
+                if ($filePath !== null) {
                     $content = file_get_contents($filePath);
 
-                    if (preg_match('@default.css$@', $path)) {
+                    if (preg_match('@default\.css$@', $path)) {
                         // append custom styles, because in Adminer everything is hardcoded
                         $content .= file_get_contents($this->adminerHome.'designs/konya/adminer.css');
                         $content .= file_get_contents(__DIR__.'/../Resources/public/css/adminer-modifications.css');
