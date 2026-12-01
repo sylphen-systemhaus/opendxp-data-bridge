@@ -11,14 +11,14 @@ namespace Sylphen\DataBridgeBundle\lib\Pim\Translate;
 
 
 use Sylphen\DataBridgeBundle\lib\Pim\Helper;
+use DeepL\DeepLClient;
 use DeepL\DeepLException;
 use DeepL\GlossaryEntries;
-use DeepL\Translator;
 use DeepL\GlossaryInfo;
 
 class DeepL extends AbstractTranslationProvider
 {
-    /** @var Translator */
+    /** @var DeepLClient */
     private $api;
 
     /** @var array */
@@ -32,13 +32,13 @@ class DeepL extends AbstractTranslationProvider
 
     public function __construct($apiKey = null, $config = [])
     {
-        $this->api = new Translator($apiKey);
+        $this->api = new DeepLClient($apiKey);
         $this->config = $config;
     }
 
     /**
      * @inheritDoc
-     * @see https://github.com/DeepLcom/deepl-php#translating-text
+     * @see https://github.com/DeepLcom/deepl-php#usage
      *
      * @throws DeepLException
      */
