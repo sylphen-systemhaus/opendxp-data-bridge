@@ -263,6 +263,14 @@ class RenameDataBridgeIndexesCommand extends Command
 
 `str_replace('data_director', 'data_bridge', …)` covers `data_director_*`, `idx_data_director_*`, and `sylphen_data_director_*`. Existing target names and missing sources are skipped.
 
+## Adminer editor assets — since 1.1.2
+
+Composer installs `vrana/adminer` without its JUSH submodule, so the database editor requested `/admin/externals/…` and those 404s could get the client banned. **1.1.2** depends on `vrana/jush` and serves those CSS/JS files from the bundle. No database migration. Pull the new package with the bundle update:
+
+```bash
+composer update sylphen/opendxp-data-bridge vrana/jush
+```
+
 ## Pimcore\\Model\\ class names in asset/document dataports — since 1.1.1
 
 Asset and document dataports store PHP class names (e.g. `Pimcore\\Model\\Asset`) in `targetconfig` / `sourceconfig`. Data Director wrote the `Pimcore\\Model\\` prefix; OpenDXP uses `OpenDxp\\Model\\`. Migration `Version00000001` only rewrote `Blackbit\\DataDirectorBundle` → `Sylphen\\DataBridgeBundle`, so upgraded DBs can still throw `No class found for id Pimcore\\Model\\Asset` when opening a mapping.
