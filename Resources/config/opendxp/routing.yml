@@ -10,6 +10,15 @@ sylphen_databridge_adminer_proxy:
 sylphen_databridge_adminer_proxy_1:
   path: /admin/SylphenDataBridgeBundle/externals/{path}
   controller: Sylphen\DataBridgeBundle\Controller\AdminerController::proxyAction
+  defaults: { type: external }
+  requirements: { path: .+ }
+
+# Compatibility: relative Adminer URLs "../externals/..." resolve to /admin/externals/...
+sylphen_databridge_adminer_proxy_externals_compat:
+  path: /admin/externals/{path}
+  controller: Sylphen\DataBridgeBundle\Controller\AdminerController::proxyAction
+  defaults: { type: external }
+  requirements: { path: .+ }
 
 # FieldTypeController
 sylphen_databridge_fieldtype_getresolvedvalue:
