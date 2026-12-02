@@ -43,7 +43,7 @@
     "phpdocumentor/reflection-docblock": ">=4",
     "prewk/xml-string-streamer": "<2",
     "rubix/ml": "*",
-    "wamania/php-stemmer": "1.*|2.*|3.*",
+    "wamania/php-stemmer": "4.*",
     "voku/stop-words": "2.*",
     "voku/portable-ascii": "1.*|2.*",
     "marcj/topsort": "1.*",
