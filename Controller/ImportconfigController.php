@@ -83,6 +83,7 @@ use phpDocumentor\Reflection\Types\Object_;
 use phpDocumentor\Reflection\Types\Self_;
 use PhpMyAdmin\SqlParser\Parser;
 use PhpMyAdmin\SqlParser\Token;
+use PhpMyAdmin\SqlParser\TokenType;
 use OpenDxp;
 use OpenDxp\Bundle\AdminBundle\Controller\AdminController;
 use OpenDxp\Bundle\AdminBundle\Event\ElementAdminStyleEvent;
@@ -2036,7 +2037,7 @@ class ImportconfigController {
         }
 
         if ($currentTokenIndex === null) {
-            $currentToken = new Token('', Token::TYPE_NONE);
+            $currentToken = new Token('', TokenType::None);
         } else {
             $currentToken = $parser->list->tokens[$currentTokenIndex];
         }
@@ -2047,7 +2048,7 @@ class ImportconfigController {
             $tableName = \OpenDxp\Model\Element\Service::getElementType($itemMold).'s';
         }
 
-        if ($currentToken->type === Token::TYPE_NONE) {
+        if ($currentToken->type === TokenType::None) {
             if (stripos('Unreferenced objects', $currentToken->token) !== false || stripos($this->translator->trans('pim.dataport.pimcore.condition.suggest.unreferenced_elements', [], 'admin'), $currentToken->token) !== false) {
                 $suggestions[] = [
                     'label' => $this->translator->trans('pim.dataport.pimcore.condition.suggest.unreferenced_elements', [], 'admin'),
@@ -2087,16 +2088,16 @@ class ImportconfigController {
                     }
                 }
             }
-        } elseif($currentToken->type === Token::TYPE_WHITESPACE) {
+        } elseif($currentToken->type === TokenType::Whitespace) {
             $previousTokenIndex = $currentTokenIndex;
             do {
                 $previousTokenIndex--;
 
                 /** @var Token $previousToken */
                 $previousToken = $parser->list->tokens[$previousTokenIndex] ?? null;
-            } while($previousToken !== null && $previousToken->type === Token::TYPE_WHITESPACE);
+            } while($previousToken !== null && $previousToken->type === TokenType::Whitespace);
 
-            if($previousToken->type === Token::TYPE_NONE) {
+            if($previousToken->type === TokenType::None) {
                 $columns = $listing->getValidTableColumns($tableName, true);
                 foreach ($columns as $column) {
                     if (strtolower($column) === strtolower($previousToken->token)) {
@@ -2131,14 +2132,14 @@ class ImportconfigController {
                         ];
                     }
                 }
-            } elseif ($previousToken->type === Token::TYPE_OPERATOR) {
+            } elseif ($previousToken->type === TokenType::Operator) {
                 $previousPreviousTokenIndex = $previousTokenIndex;
                 do {
                     $previousPreviousTokenIndex--;
 
                     /** @var Token $previousPreviousToken */
                     $previousPreviousToken = $parser->list->tokens[$previousPreviousTokenIndex] ?? null;
-                } while ($previousPreviousToken !== null && $previousPreviousToken->type === Token::TYPE_WHITESPACE);
+                } while ($previousPreviousToken !== null && $previousPreviousToken->type === TokenType::Whitespace);
 
                 $column = $previousPreviousToken->token;
 
@@ -2154,7 +2155,7 @@ class ImportconfigController {
                     } catch (Exception $e) {
                     }
                 }
-            } elseif(in_array($previousToken->type, [Token::TYPE_STRING, Token::TYPE_NUMBER, Token::TYPE_BOOL], true)) {
+            } elseif(in_array($previousToken->type, [TokenType::String, TokenType::Number, TokenType::Bool], true)) {
                 $suggestions[] = [
                     'label' => 'AND',
                     'value' => str_replace('$$$', 'AND', $sqlTemplate)
@@ -2163,7 +2164,7 @@ class ImportconfigController {
                     'label' => 'OR',
                     'value' => str_replace('$$$', 'OR', $sqlTemplate)
                 ];
-            } elseif($previousToken->type === Token::TYPE_KEYWORD) {
+            } elseif($previousToken->type === TokenType::Keyword) {
                 $columns = $listing->getValidTableColumns($tableName, true);
 
                 foreach ($columns as $column) {
