@@ -10,8 +10,9 @@ namespace InSquare\OpendxpProcessManagerBundle;
 
 /**
  * No-op fallback when in-square/opendxp-process-manager-bundle is not installed.
- * Same pattern as Blackbit fallback/Elements/.../ExecutionTrait.php.
- * When the Process Manager package is present, Composer loads the real trait from vendor/.
+ * Registered via the empty PSR-4 prefix ("": "lib/compat/") so Composer prefers the
+ * real Process Manager trait when that package is installed; same idea as Blackbit's
+ * empty-prefix fallback/.
  */
 trait ExecutionTrait
 {
