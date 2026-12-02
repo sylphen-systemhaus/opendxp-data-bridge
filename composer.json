@@ -68,7 +68,7 @@
     "symfony/var-dumper": "*",
     "php-http/message": "*",
     "henck/rtf-to-html": "1.*",
-    "jfcherng/php-diff": "6.*",
+    "jfcherng/php-diff": "7.*",
     "ramsey/uuid": "^4.0",
     "league/commonmark": "^2.9",
     "soundasleep/html2text": "*",
