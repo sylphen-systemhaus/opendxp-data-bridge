@@ -283,7 +283,8 @@ class Dataport extends PimcoreDbRepository {
                 case 'csv':
                     return new CsvParser($sourceconfig, new NullLogger());
                 case 'excel':
-                    if (!method_exists(Excel::class, 'getSheet')) {
+                    // Version 5 keeps getSheet() on the opened book, not on the Excel facade.
+                    if (!method_exists(Excel::class, 'getSheet') && !method_exists(\avadim\FastExcelReader\AbstractBook::class, 'getSheet')) {
                         return new ExcelParser($sourceconfig, new NullLogger());
                     }
 
