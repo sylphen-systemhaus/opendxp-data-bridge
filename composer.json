@@ -55,7 +55,7 @@
     "league/flysystem-aws-s3-v3": "*",
     "league/flysystem-google-cloud-storage": "*",
     "phpmyadmin/sql-parser": "5.*",
-    "endroid/qr-code": "^6.0",
+    "endroid/qr-code": "^4 || ^5.1",
     "speckcommerce/speck-uom": "1.*",
     "php-unit-conversion/php-unit-conversion": "1.*",
     "php-science/textrank": "1.*",
