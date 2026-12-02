@@ -60,7 +60,7 @@
     "php-unit-conversion/php-unit-conversion": "1.*",
     "php-science/textrank": "1.*",
     "nlgen/nlgen": "*",
-    "rinvex/countries": "6.*|7.*",
+    "rinvex/countries": "9.*",
     "php-http/discovery": "^1.0",
     "geocoder-php/google-maps-provider": "*",
     "geocoder-php/nominatim-provider": "*",
