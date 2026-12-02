@@ -46,7 +46,7 @@
     "wamania/php-stemmer": "1.*|2.*|3.*",
     "voku/stop-words": "2.*",
     "voku/portable-ascii": "1.*|2.*",
-    "marcj/topsort": "1.*",
+    "marcj/topsort": "2.*",
     "league/flysystem": "^3.12",
     "league/flysystem-sftp-v3": "^3.0",
     "laminas/laminas-barcode": "^2.14",
