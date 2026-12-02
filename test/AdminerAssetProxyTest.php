@@ -82,6 +82,14 @@ class AdminerAssetProxyTest extends TestCase
         $this->assertSame('static-ok', $response->getContent());
     }
 
+    public function testStaticJushFileIsServedFromSiblingPackage(): void
+    {
+        $response = $this->proxy('jush/jush.css', false);
+
+        $this->assertSame(200, $response->getStatusCode());
+        $this->assertSame('jush-ok', $response->getContent());
+    }
+
     public function testStaticPathCannotLeaveAdminerHome(): void
     {
         $response = $this->proxy('../secret.css', false);

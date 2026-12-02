@@ -9,6 +9,10 @@
 
 namespace Sylphen\DataBridgeBundle\lib\Pim;
 
+use function Adminer\h;
+use function Adminer\nonce;
+use function Adminer\script;
+
 class AdminerPlugins
 {
     public function head()
