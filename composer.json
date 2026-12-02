@@ -20,7 +20,7 @@
   "autoload": {
     "psr-4": {
       "Sylphen\\DataBridgeBundle\\": "",
-      "InSquare\\OpendxpProcessManagerBundle\\": "lib/compat/InSquare/OpendxpProcessManagerBundle/"
+      "": "lib/compat/"
     }
   },
   "suggest": {
