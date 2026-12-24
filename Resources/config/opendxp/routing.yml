@@ -6,6 +6,7 @@ data_bridge_adminer:
 sylphen_databridge_adminer_proxy:
   path: /admin/SylphenDataBridgeBundle/adminer/static/{path}
   controller: Sylphen\DataBridgeBundle\Controller\AdminerController::proxyAction
+  requirements: { path: .+ }
 
 sylphen_databridge_adminer_proxy_1:
   path: /admin/SylphenDataBridgeBundle/externals/{path}
