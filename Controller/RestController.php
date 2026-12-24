@@ -24,6 +24,7 @@ use Sylphen\DataBridgeBundle\model\ImportStatus;
 use Sylphen\DataBridgeBundle\model\PimcoreDbRepository;
 use Sylphen\DataBridgeBundle\model\RawItemField;
 use Sylphen\DataBridgeBundle\Tools\Installer;
+use Composer\InstalledVersions;
 use DateTimeImmutable;
 use Exception;
 use OpenDxp;
@@ -773,12 +774,17 @@ class RestController extends OpenDxp\Controller\FrontendController
             $dataports = $dataports->find([], 'name');
         }
 
+        $apiVersion = 'dev';
+        if (class_exists(InstalledVersions::class)) {
+            $apiVersion = InstalledVersions::getPrettyVersion('sylphen/opendxp-data-bridge') ?: $apiVersion;
+        }
+
         $specification = [
             'openapi' => '3.0.0',
             'info' => [
                 'title' => $dataportId ? 'OpenAPI specification for dataport ' . $dataports[0]['name']:'Data Bridge REST API',
                 'description' => $dataportId?$dataports[0]['description']:'OpenAPI specification for import and export dataports defined by Sylphen Data Bridge',
-                'version' => '1.1.2'
+                'version' => $apiVersion
             ]
         ];
 

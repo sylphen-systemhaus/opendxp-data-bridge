@@ -263,6 +263,16 @@ class RenameDataBridgeIndexesCommand extends Command
 
 `str_replace('data_director', 'data_bridge', …)` covers `data_director_*`, `idx_data_director_*`, and `sylphen_data_director_*`. Existing target names and missing sources are skipped.
 
+## Dependency updates — since 1.1.3
+
+**1.1.3** raises several Composer constraints and replaces the abandoned `deeplcom/deepl-php` with `deepl/deepl-php` `^2.0`. Adminer moves to `6.*`. No database migration. Update the lock so the new packages are installed:
+
+```bash
+composer update sylphen/opendxp-data-bridge
+```
+
+Projects that also install `in-square/opendxp-process-manager-bundle` should run `composer dump-autoload` after the update. Composer then loads the real `ExecutionTrait` from that package. Workarounds such as `exclude-from-classmap` are no longer needed.
+
 ## Adminer editor assets — since 1.1.2
 
 Composer installs `vrana/adminer` without its JUSH submodule, so the database editor requested `/admin/externals/…` and those 404s could get the client banned. **1.1.2** depends on `vrana/jush` and serves those CSS/JS files from the bundle. No database migration. Pull the new package with the bundle update:
