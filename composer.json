@@ -73,7 +73,7 @@
     "league/commonmark": "^2.9",
     "soundasleep/html2text": "*",
     "phpseclib/bcmath_compat": ">=1",
-    "vrana/adminer": "4.* | 5.*",
+    "vrana/adminer": "6.*",
     "vrana/jush": "^3.0",
     "league/html-to-markdown": "*",
     "fidry/cpu-core-counter": "1.*",

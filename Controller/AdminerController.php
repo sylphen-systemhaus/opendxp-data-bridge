@@ -52,9 +52,15 @@ namespace Sylphen\DataBridgeBundle\Controller {
             ob_start(static function ($html) {
                 // Absolute asset URLs: relative "../externals/..." from /admin/.../adminer resolves to
                 // /admin/externals/... and would 404 (and trigger fail2ban "unavailable" jails).
-                $html = str_replace('../adminer/static/', '/admin/SylphenDataBridgeBundle/adminer/static/', $html);
-                $html = str_replace('static/editing.js', '/admin/SylphenDataBridgeBundle/adminer/static/editing.js', $html);
-                $html = str_replace('../externals/', '/admin/SylphenDataBridgeBundle/externals/', $html);
+                $html = str_replace(
+                    ['../adminer/static/', '../externals/', './static/'],
+                    [
+                        '/admin/SylphenDataBridgeBundle/adminer/static/',
+                        '/admin/SylphenDataBridgeBundle/externals/',
+                        '/admin/SylphenDataBridgeBundle/adminer/static/',
+                    ],
+                    $html
+                );
                 return $html;
             });
             include($this->adminerHome.'adminer/index.php');
@@ -84,7 +90,7 @@ namespace Sylphen\DataBridgeBundle\Controller {
             // proxy for resources
             $path = (string) $request->get('path');
 
-            if (!preg_match('@\.(css|js|ico|png|jpg|gif)$@', $path)) {
+            if (!preg_match('@\.(css|js|ico|png|jpg|gif|svg)$@', $path)) {
                 $response->setStatusCode(Response::HTTP_NOT_FOUND);
 
                 return $this->mergeAdminerHeaders($response);
@@ -111,9 +117,13 @@ namespace Sylphen\DataBridgeBundle\Controller {
                 if (str_starts_with($path, 'static/')) {
                     $path = 'adminer/'.$path;
                 }
+                $allowedRoots = [$this->adminerHome];
+                if (str_starts_with($path, 'jush/')) {
+                    $candidatePaths[] = dirname($this->adminerHome).'/jush/'.substr($path, strlen('jush/'));
+                    $allowedRoots[] = dirname($this->adminerHome).'/jush';
+                }
                 $candidatePaths[] = $this->adminerHome.$path;
                 $candidatePaths[] = $this->adminerHome.'adminer/static/'.$path;
-                $allowedRoots = [$this->adminerHome];
             }
 
             $filePath = self::resolveReadableFile($candidatePaths, $allowedRoots);
@@ -128,6 +138,8 @@ namespace Sylphen\DataBridgeBundle\Controller {
                 $response->headers->set('Content-Type', 'text/css');
             } elseif (preg_match('@\.js$@', $path)) {
                 $response->headers->set('Content-Type', 'text/javascript');
+            } elseif (preg_match('@\.svg$@', $path)) {
+                $response->headers->set('Content-Type', 'image/svg+xml');
             }
 
             $content = file_get_contents($filePath);
@@ -267,7 +279,9 @@ namespace {
             $pluginDir = OPENDXP_COMPOSER_PATH.'/vrana/adminer/plugins';
 
             // required to run any plugin
-            include_once $pluginDir.'/plugin.php';
+            if (is_file($pluginDir.'/plugin.php')) {
+                include_once $pluginDir.'/plugin.php';
+            }
 
             // autoloader
             foreach (glob($pluginDir.'/*.php') as $filename) {
@@ -297,7 +311,7 @@ namespace {
             }
 
             if (class_exists(Adminer::class)) {
-                class AdminerPimcore extends Adminer
+                class AdminerPimcore extends \Adminer\Plugin
                 {
                     /**
                      * @return string
@@ -307,9 +321,11 @@ namespace {
                         return '';
                     }
 
-                    public function loginForm(): void {
-                        parent::loginForm();
+                    public function loginForm() {
+                        (new \Adminer\Adminer())->loginForm();
                         echo '<script'.nonce().">document.querySelector('input[name=auth\\\\[db\\\\]]').value='".$this->database()."'; document.querySelector('form').submit()</script>";
+
+                        return '';
                     }
 
                     /**
@@ -382,13 +398,14 @@ namespace {
                     }
 
                     public function headers(): void {
-                        parent::headers();
                         header_remove("X-Frame-Options");
                     }
                 }
             }
 
-            return new AdminerPimcore($plugins);
+            array_unshift($plugins, new AdminerPimcore());
+
+            return new \Adminer\Plugins($plugins);
         }
     }
 }

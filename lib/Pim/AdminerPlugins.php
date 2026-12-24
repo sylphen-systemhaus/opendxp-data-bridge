@@ -9,6 +9,13 @@
 
 namespace Sylphen\DataBridgeBundle\lib\Pim;
 
+use function Adminer\fields;
+use function Adminer\h;
+use function Adminer\lang;
+use function Adminer\nonce;
+use function Adminer\script;
+use function Adminer\tables_list;
+
 class AdminerPlugins
 {
     public function head()
@@ -62,7 +69,7 @@ EOT
 					}, 50);
 				}
 
-				window.addEventListener('unload', function(){
+				window.addEventListener('pagehide', function(){
 					localStorage.setItem('_adminerScrolled', menu.scrollTop);
 				});
 			};
